@@ -56,7 +56,9 @@ local simulators, and physical laboratory backends.
 - Validation rules for supported physical models
 - Reference fixtures for simulated and laboratory-derived configurations
 - The design described in
-  [`docs/proposals/0001-hardware-calibrated-quantum-experiment-model.md`](../proposals/0001-hardware-calibrated-quantum-experiment-model.md)
+  [`proposals/0001-hardware-calibrated-quantum-experiment-model.md`](../0001-hardware-calibrated-quantum-experiment-model.md)
+- Crate placement and third-party technology described in
+  [`proposals/0002-sdk-architecture-and-technology-stack.md`](../0002-sdk-architecture-and-technology-stack.md)
 
 ## Required physical models
 
@@ -157,15 +159,34 @@ Parallel execution must not change results because of thread scheduling.
 
 ## Follow-up issues
 
-1. Implement versioned experiment and calibration schemas.
-2. Implement Kraus channel validation and composition.
-3. Implement the exact density-matrix reference solver.
-4. Implement Lindblad dynamics and the MCWF trajectory solver.
-5. Implement weak-coherent-source and fiber-loss event models.
-6. Implement a history-dependent single-photon detector model.
-7. Map supported models to Qiskit Aer noise models.
-8. Build laboratory calibration ingestion and validation.
-9. Add analytical, Qiskit parity, and laboratory validation tests.
+The follow-ups originally listed here are now tracked as separate issues:
+
+| Follow-up | Issue |
+|---|---|
+| Versioned experiment and calibration schemas | [#19](019-schemas-units-and-calibration-ingestion.md) |
+| Kraus channel validation and composition | [#21](021-kraus-channels-and-density-matrix-solver.md) |
+| Exact density-matrix reference solver | [#21](021-kraus-channels-and-density-matrix-solver.md) |
+| Lindblad dynamics and MCWF trajectory solver | [#22](022-lindblad-and-mcwf-solvers.md) |
+| Weak-coherent source and fiber-loss event models | [#23](023-photonic-event-engine.md), [#11](011-channel-and-detector-noise.md) |
+| History-dependent single-photon detector model | [#23](023-photonic-event-engine.md), [#11](011-channel-and-detector-noise.md) |
+| Mapping supported models to Qiskit Aer noise models | [#24](024-qiskit-python-and-aer-adapter.md) |
+| Laboratory calibration ingestion and validation | [#19](019-schemas-units-and-calibration-ingestion.md) |
+| Analytical, Qiskit parity and laboratory validation tests | [#14](014-statistical-parity-and-regression-tests.md) |
+| Deterministic RNG stream derivation | [#18](018-deterministic-rng-streams.md) |
+| Backend-neutral circuit IR consumed by all backends | [#20](020-backend-neutral-circuit-ir-and-openqasm3.md) |
+
+## Proposed answers to the open questions in Proposal 0001
+
+These are defaults for review, not decisions:
+
+| Question | Proposed default | Rationale |
+|---|---|---|
+| Qubits only, or qudits? | Store operators with a dynamic dimension `d`; validate and test only `d = 2` and `d = 4` in the first release. | Avoids a later type change; keeps the test surface small. |
+| Explicit vacuum-state evolution in the first release? | No. Represent loss as an erasure flag on the event (`Lost`) in the photonic engine; add a `d = 3` (vacuum, H, V) mode later. | Erasure is enough for gain, yield and QBER; vacuum evolution only matters for interference effects. |
+| Confidence intervals for low counts | Clopper–Pearson (exact) for proportions; Garwood (exact Poisson) for counts; Wilson allowed for display. | Exact intervals stay valid at zero or near-zero counts, which are common for decoy and vacuum intensities. |
+| Authoritative calibration format | JSON validated by the generated JSON Schema; raw data referenced by URI + SHA-256 (HDF5 allowed as raw data). | One canonical machine-checked format; raw data stays immutable and outside the core. |
+| Non-Markovian evolution | Out of scope until 1.0; the solver enum leaves room for it. | No first-release protocol needs it. |
+| First laboratory fixture | Decide with the laboratory partner; the fixture must be anonymised and licensed for redistribution. | Blocks only the laboratory validation part of #14. |
 
 ## References
 

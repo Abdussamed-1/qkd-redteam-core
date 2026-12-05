@@ -2,7 +2,8 @@
 
 - Status: Draft
 - Target: Rust QKD core and Qiskit integration
-- Related issue: [`Issue 005`](../issues/005-hardware-calibrated-quantum-experiment-model.md)
+- Related issue: [`Issue 005`](issues/005-hardware-calibrated-quantum-experiment-model.md)
+- SDK packaging and technology stack: [Proposal 0002](0002-sdk-architecture-and-technology-stack.md)
 
 ## Summary
 

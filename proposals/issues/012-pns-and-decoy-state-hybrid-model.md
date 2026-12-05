@@ -19,6 +19,24 @@ combining their observations with circuit-level protocol results.
 - Keep signal, decoy, and optional vacuum intensities distinct.
 - Calculate per-intensity gains, yields, error rates, and anomaly metrics.
 
+## Technical design
+
+- Runs in the photonic event engine (#23). Each pulse records
+  `intensity_class ∈ {signal μ, decoy ν, vacuum}`, photon number n ~ Poisson,
+  basis, bit, and detection outcome.
+- Eve's PNS strategy (configurable): for n ≥ 2 she keeps one photon in a
+  quantum memory and forwards n − 1 through a lossless channel; for n = 1 she
+  blocks a fraction of pulses chosen so Bob's **signal** gain matches the
+  expected gain of the honest lossy channel. Because she cannot tell signal
+  from decoy pulses, the decoy gain deviates; that deviation is what the
+  defence detects.
+- Leakage is the fraction of sifted bits whose pulse had n ≥ 2 and was split
+  by Eve, computed from event metadata.
+- Decoy analysis (gains Q_μ, Q_ν, error rates E_μ, E_ν, single-photon yield
+  lower bound Y₁ᴸ, error upper bound e₁ᵁ) is implemented in #25, not here.
+- The legacy `defense_models.py` hard-coded yield multipliers and
+  `attack_models.py` vacuum-free normalisation are not ported (audit A8, A9).
+
 ## Acceptance criteria
 
 - [ ] Photon-number frequencies converge to the configured Poisson model.
@@ -34,6 +52,8 @@ combining their observations with circuit-level protocol results.
 
 - [#5](005-hardware-calibrated-quantum-experiment-model.md)
 - [#11](011-channel-and-detector-noise.md)
+- [#23](023-photonic-event-engine.md)
+- [#25](025-security-metrics-decoy-estimation-and-confidence-intervals.md)
 
 ## Labels
 

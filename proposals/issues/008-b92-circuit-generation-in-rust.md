@@ -12,6 +12,21 @@ measurement handling, sifting, and QBER analysis.
 - Preserve anti-correlation semantics during sifting.
 - Avoid treating inconclusive outcomes as ordinary bit errors.
 
+## Technical design
+
+- Convention (to be confirmed in review): bit 0 → |0⟩, bit 1 → |+⟩. Bob picks
+  Z or X at random. Outcome |1⟩ in Z is conclusive for bit 1; outcome |−⟩ in X
+  is conclusive for bit 0; all other outcomes are inconclusive. Ideal
+  conclusive probability is 1/4 per pulse.
+- The legacy engine (`b92_engine.py`) uses an anti-correlated labelling where
+  Bob's key bit is his basis index; the compatibility adapter maps between the
+  two conventions so the legacy result keys keep their meaning.
+- Shot classes: `(alice_bit, bob_basis)` → 4 circuits.
+- Outcome enum: `Conclusive(bit)`, `Inconclusive`, `Lost`, `Invalid`
+  (double click / detector anomaly from #23). Only `Conclusive` enters sifting.
+- The legacy hard-coded 50 % projection and the "flip the state choice" noise
+  (Proposal 0002, audit A7) are not ported.
+
 ## Acceptance criteria
 
 - [ ] State-preparation circuits match the selected B92 convention.
@@ -25,9 +40,10 @@ measurement handling, sifting, and QBER analysis.
 
 ## Dependencies
 
-- [#4](004-safe-qiskit-c-api-wrappers.md)
 - [#5](005-hardware-calibrated-quantum-experiment-model.md)
 - [#6](006-pluggable-quantum-execution-backend.md)
+- [#18](018-deterministic-rng-streams.md)
+- [#20](020-backend-neutral-circuit-ir-and-openqasm3.md)
 
 ## Labels
 
